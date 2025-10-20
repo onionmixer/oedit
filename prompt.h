@@ -13,7 +13,7 @@
 #define PROMPT_OFFX 1
 #define PROMPT_OFFY 3
 
-void prompt_string(const char *message, char *name, int size);
+int prompt_string(const char *message, wchar_t *name, int size);
 int prompt_yesno(const char *message);
 
 #endif

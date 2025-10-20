@@ -2,17 +2,22 @@
 
 void init_page(PAGE *p, char *filename, int size)
 {
-	p->text = (LINE *)malloc(size * sizeof(LINE));
+    p->text = (LINE *)malloc(size * sizeof(LINE));
+    int i;
+    for(i = 0; i < size; i++)
+    {
+        init_line(p->text + i);
+    }
+    
+    // PAGE 구조체의 filename을 wchar_t 타입으로 변경한 경우
+    wchar_t wfilename[NAME_LIMIT];
+    mbstowcs(wfilename, filename, NAME_LIMIT - 1);
+    wfilename[NAME_LIMIT - 1] = L'\0';
+    wcscpy(p->filename, wfilename);
 
-	int i;
-	for(i = 0; i < size; i++)
-	{
-		init_line(p->text + i);
-	}
-    strcpy(p->filename, filename);
-	p->numlines = 0;
-	p->size = size;
-} // init_page
+    p->numlines = 0;
+    p->size = size;
+}
 
 void dest_page(PAGE *p)
 {
@@ -77,20 +82,21 @@ void expand_page(PAGE *p)
 } // expand_page
 
 // NOTE: This moves the cursor to the end of the displayed text
+// Text starts from line 1 (line 0 is reserved for status bar)
 void print_page(const PAGE *p, int start, int end)
 {
 	int i, line;
-	for(i = start, line = 0; i < p->numlines && i < end; i++, line++)
+	for(i = start, line = 1; i < p->numlines && i < end; i++, line++)
 	{
 		move(line, 0);
 		clrtoeol();
-		printw(" %s", p->text[i].line);
+		printw("%ls", p->text[i].line);
 	}
     if(start < end)
     {
-        move(line, 0);   
+        move(line, 0);
         clrtoeol(); // if we deleted a line this may be necessary
-        move(line-1, 1);
+        move(line-1, 0);
     }
 	refresh();
 } // print_page

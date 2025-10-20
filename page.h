@@ -6,12 +6,12 @@
 #include "line.h" 
 
 #define PAGE_SIZE 500 /* Default number of lines */
-#define WIN_SIZE (LINES - 2) /* Size of window, making room for bottom prompt */
+#define WIN_SIZE (LINES - 2) /* Size of window, making room for top status bar and bottom message bar */
 #define NAME_LIMIT 256 /* Max size of a unix filename + 1 */
 
 typedef struct
 {
-    char filename[NAME_LIMIT];
+    wchar_t filename[NAME_LIMIT];
 	LINE *text; // lines of text
 	int numlines;
 	int size; // size of array

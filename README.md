@@ -1,22 +1,127 @@
-Text Editor
-===========
+# oedit - 텍스트 편집기
 
-![Image of the program in use.](res/text.bmp)
+Ncurses 기반의 경량 텍스트 편집기입니다. [mazarf/editor](https://github.com/mazarf/editor) 프로젝트를 기반으로 개발되었습니다.
 
-Functional lightweight text editor written in C using ncurses.
+## 주요 개선사항
 
-## How to use:
+### 1. Emacs 스타일 단축키 지원
+기존 단일 키 단축키(Ctrl+Q, Ctrl+S 등) 대신 Emacs 스타일의 키 시퀀스를 지원합니다:
 
-    usage: text [ file ]
+- **Ctrl+X Ctrl+C**: 종료
+- **Ctrl+X Ctrl+D**: 파일 저장
+- **Ctrl+X Ctrl+W**: 다른 이름으로 저장
+- **Ctrl+X Ctrl+R**: 화면 다시 그리기
 
-* F4 quits (after prompt)
-* F5 saves the current file (untitled.txt is the default name)
-* F6 saves the current file and allows you to specify the filename.
-(WARNING: no confirmation screen or error checking yet).
+키 시퀀스를 입력하는 동안 화면 하단에 현재 입력 상태가 표시됩니다.
 
-## Current issues:
+### 2. Multibyte 문자 지원
+한글을 포함한 다국어 문자를 완벽하게 지원합니다:
 
-* Code could be organized better
-* Some arguments/variables don't do anything
-* Tabs are always 4 spaces.  This is likely a permanent solution.
-* Need to add copy/paste/undo.
+- Wide character (`wchar_t`) 기반 텍스트 처리
+- 한글, 중국어, 일본어 등 멀티바이트 문자 입력 및 편집
+- 문자 폭을 고려한 정확한 커서 위치 계산
+- UTF-8 인코딩 지원
+
+### 3. 터미널 크기 조정 지원
+터미널 창 크기가 변경되면 자동으로 화면을 재조정합니다 (SIGWINCH 시그널 처리).
+
+## 사용 방법
+
+```bash
+./oedit [filename]
+```
+
+파일명을 지정하지 않으면 `untitled.txt`로 시작합니다.
+
+## 빌드 방법
+
+```bash
+make
+```
+
+ncurses 라이브러리가 필요합니다:
+```bash
+# Ubuntu/Debian
+sudo apt-get install libncurses5-dev libncursesw5-dev
+
+# macOS
+brew install ncurses
+```
+
+## 단축키
+
+### Emacs 스타일 키 시퀀스 (권장)
+| 단축키 | 기능 |
+|--------|------|
+| Ctrl+X Ctrl+C | 종료 (확인 프롬프트) |
+| Ctrl+X Ctrl+D | 현재 파일 저장 |
+| Ctrl+X Ctrl+W | 다른 이름으로 저장 |
+| Ctrl+X Ctrl+R | 화면 새로고침 |
+
+### 기존 Function Key (여전히 동작)
+| 단축키 | 기능 |
+|--------|------|
+| F4 | 종료 (확인 프롬프트) |
+| F5 | 현재 파일 저장 |
+| F6 | 다른 이름으로 저장 |
+
+### 편집 및 이동
+| 키 | 기능 |
+|----|------|
+| 방향키 (↑↓←→) | 커서 이동 |
+| Enter | 새 줄 삽입 |
+| Backspace/Delete | 문자 삭제 |
+| Tab | 공백 4칸 삽입 |
+
+## 화면 구성
+
+```
+┌─────────────────────────────────────────┐
+│ Level 1: 상태창 (파일명, 커서 위치)    │
+├─────────────────────────────────────────┤
+│                                         │
+│ Level 2: 편집 영역                      │
+│         (텍스트 입력 및 편집)           │
+│                                         │
+├─────────────────────────────────────────┤
+│ Level 3: 메시지창 (단축키 안내)        │
+└─────────────────────────────────────────┘
+```
+
+## 주요 기능
+
+- 실시간 텍스트 편집
+- 파일 저장 및 불러오기
+- Multibyte 문자 (한글, 한자 등) 완벽 지원
+- Emacs 스타일 키 시퀀스 입력
+- 터미널 크기 조정 자동 대응
+- 탭을 공백 4칸으로 자동 변환
+- 3단 레이아웃 (상태창/편집창/메시지창)
+
+## 기술 스택
+
+- **언어**: C
+- **UI 라이브러리**: ncurses/ncursesw
+- **문자 인코딩**: UTF-8 (wide character 지원)
+- **빌드 시스템**: Make
+
+## 원본 프로젝트
+
+이 프로젝트는 [mazarf/editor](https://github.com/mazarf/editor)를 기반으로 개발되었습니다.
+
+원본 프로젝트에 다음 기능들이 추가되었습니다:
+- Emacs 스타일 키 시퀀스 입력 시스템
+- Wide character 지원 및 한글 입력
+- 터미널 크기 조정 대응
+- 3단 레이아웃 시스템 (상태창/편집창/메시지창)
+
+## 향후 개선 계획
+
+- 복사/붙여넣기 기능
+- Undo/Redo 기능
+- 검색 및 치환 기능
+- 문법 강조 (Syntax Highlighting)
+
+## 라이선스
+
+원본 프로젝트의 라이선스를 따릅니다.

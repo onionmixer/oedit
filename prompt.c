@@ -1,3 +1,5 @@
+#include <wchar.h>
+#include <stdlib.h>
 #include "prompt.h"
 
 static int center_x(int width);
@@ -20,7 +22,7 @@ static WINDOW* create_prompt(const char *message, int height, int width)
    WINDOW *prompt = subwin(stdscr, height, width,
                            center_y(height), center_x(width));
    werase(prompt);
-   mvwprintw(prompt, 1, 1, message);
+   mvwprintw(prompt, 1, 1, "%s", message);
    wmove(prompt, 2, 0);
    whline(prompt, ACS_HLINE, 1000);
    box(prompt, 0, 0);
@@ -36,26 +38,65 @@ static void dest_prompt(WINDOW *prompt)
    delwin(prompt);
 }
 
-void prompt_string(const char *message, char *name, int size) 
+int prompt_string(const char *message, wchar_t *name, int size)
 {
-   echo();
-   WINDOW *prompt = create_prompt(message, 
+   WINDOW *prompt = create_prompt(message,
                                   PROMPT_STRING_LINES,
                                   PROMPT_STRING_COLS);
 
    wattron(prompt, A_REVERSE);
    wprintw(prompt, "                  ");
    wmove(prompt, PROMPT_OFFY, PROMPT_OFFX);
-   wgetnstr(prompt, name, size);
    wattroff(prompt, A_REVERSE);
 
-   dest_prompt(prompt);
+   keypad(prompt, TRUE);
+   echo();
+
+   char temp[size];
+   int pos = 0;
+   temp[0] = '\0';
+
+   wmove(prompt, PROMPT_OFFY, PROMPT_OFFX);
+   wattron(prompt, A_REVERSE);
+
+   while(1) {
+       int ch = wgetch(prompt);
+
+       if(ch == 27) { // ESC key
+           noecho();
+           wattroff(prompt, A_REVERSE);
+           dest_prompt(prompt);
+           return 0; // cancelled
+       }
+       else if(ch == '\n' || ch == KEY_ENTER) {
+           temp[pos] = '\0';
+           break;
+       }
+       else if((ch == KEY_BACKSPACE || ch == 127 || ch == 8) && pos > 0) {
+           pos--;
+           temp[pos] = '\0';
+           int y, x;
+           getyx(prompt, y, x);
+           mvwaddch(prompt, y, x-1, ' ');
+           wmove(prompt, y, x-1);
+       }
+       else if(ch >= 32 && ch < 127 && pos < size - 1) {
+           temp[pos++] = ch;
+           waddch(prompt, ch);
+       }
+   }
+
+   wattroff(prompt, A_REVERSE);
    noecho();
+
+   mbstowcs(name, temp, size);
+   dest_prompt(prompt);
+   return 1; // confirmed
 }
 
 int prompt_yesno(const char *message)
 {
-    int prompt_width = strlen(message) + 2;
+    int prompt_width = wcslen((wchar_t*)message) + 2;
     int yes_x = prompt_width / 2 - 8;
     int yes_y = 3;
     int no_x = prompt_width / 2 + 6;

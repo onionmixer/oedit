@@ -1,34 +1,38 @@
+#include <wchar.h>
 #include "line.h"
 
 void init_line(LINE *s)
 {
-	s->size = LINE_SIZE;
-	s->line = (char *)malloc(LINE_SIZE * sizeof(char));
-    s->line[0] = '\0';
+    s->size = LINE_SIZE;
+    s->line = (wchar_t *)malloc(LINE_SIZE * sizeof(wchar_t));
+    s->line[0] = L'\0';  // 와이드 문자열 종료 문자	
 } // init_line
 
 
-// Insert char into string. 
-void insert_char(LINE *s, char c, int index)
-{
-	int i;
+// Insert char into string.
+void insert_char(LINE *s, wchar_t c, int index) {
+    int i;
+    wchar_t *wstr;
+    int len = wcslen((wchar_t*)s->line);
 
-	if(strlen(s->line) >= s->size - 2) expand(s);
+    if(len >= s->size - 2) expand(s);
 
-	for(i = strlen(s->line); i >= index; i--)
-		s->line[i + 1] = s->line[i];
+    wstr = (wchar_t*)s->line;
+    for(i = len; i >= index; i--)
+        wstr[i + 1] = wstr[i];
 
-	s->line[index] = c;
+    wstr[index] = c;
 } // insert
 
 
 
 void remove_char(LINE *s, int index)
 {
-		int i;
-		int len = strlen(s->line);
-		for(i = index; i < len; i++)
-			s->line[i] = s->line[i + 1];
+	int i;
+	int len = wcslen((wchar_t*)s->line);
+	for(i = index; i < len; i++)
+		s->line[i] = s->line[i + 1];
+	s->line[len-1] = L'\0';
 } // remove_char
 
 
@@ -36,15 +40,27 @@ void remove_char(LINE *s, int index)
 // expands size of line
 void expand(LINE *s)
 {
-	int new_size = s->size * 2;
-	char *temp = (char *)malloc(new_size * sizeof(char));
-	strcpy(temp, s->line);
-	free(s->line);
-	s->line = temp;
-	s->size = new_size;	
+    int new_size = s->size * 2;
+    wchar_t *temp = (wchar_t *)malloc(new_size * sizeof(wchar_t));
+    
+    if (temp == NULL) {
+        // 메모리 할당 실패 처리
+        return;
+    }
+    
+    wcscpy(temp, s->line);  // strcpy 대신 wcscpy 사용
+    free(s->line);
+    s->line = temp;
+    s->size = new_size;	
 } // expand
 
 void add_char(LINE *s, char c)
 {
-    insert_char(s, c, strlen(s->line));
+    char temp[MB_CUR_MAX + 1]; // 선언만 하고
+    temp[0] = c;               // 개별적으로 초기화
+    temp[1] = '\0';
+    
+    wchar_t wc;
+    mbtowc(&wc, temp, MB_CUR_MAX);
+    insert_char(s, wc, wcslen((wchar_t*)s->line));	
 }
